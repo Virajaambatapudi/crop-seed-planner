@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <!-- Header Section -->
+        <div class="content">
+            <h1 class="title is-4"><i class="fa fa-search"></i> Analyzer</h1>
+            <!-- <p class="subtitle is-5">Upload an image to analyze your crop with precision.</p> -->
+            
+        </div>
+
+        <!-- Upload Form -->
+        <form id="uploadForm" method="POST" enctype="multipart/form-data" action="/predict" class="box">
+            <div class="file has-name is-boxed is-centered">
+                <label class="file-label">
+                    <input class="file-input" type="file" name="file" accept="image/*" required>
+                    <span class="file-cta">
+                        <span class="file-icon">
+                            <i class="fas fa-upload"></i>
+                        </span>
+                        <span class="file-label">
+                            Choose a file…
+                        </span>
+                    </span>
+                    <span class="file-name">No file selected</span>
+                </label>
+            </div>
+
+            <div class="has-text-centered mt-4">
+                <button type="submit" class="button is-primary is-rounded  is-small">Upload and Analyze</button>
+            </div>
+        </form>
+
+        <!-- Results Section -->
+        <div id="result" class="box mt-5" style="display: none;">
+            
+
+         
+            <div class="columns is-vcentered">
+                <!-- Title aligned to the left -->
+                <div class="column is-flex is-align-items-center">
+                    <h2 class="title is-4">Details </h2    >
+                </div>
+                
+                <!-- Buttons aligned to the right -->
+                <div class="column is-narrow has-text-right">
+                    <button class="button is-primary is-rounded is-small" id="openAddModal">
+                        <span class="icon">
+                            <i class="fas fa-plus"></i>
+                        </span>
+                        <span>Add New Crop</span>
+                    </button>
+                </div>
+            </div>   
+            
+            <ul id="predictions-list" class="content has-text-centered"></ul>
+            <div class="has-text-centered" style="display: flex; justify-content: center; align-items: center; ">
+                <img id="uploaded-image" src="" alt="Uploaded Image" class="image is-rounded" style="max-width: 300px;">
+            </div>
+            
+            <!-- Wikipedia Details Section -->
+            <div id="wikipedia-details" class="mt-4">
+                <!-- <h3 class="title is-5">More About the Crop</h3> -->
+                <p id="crop-description"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileInput = document.querySelector('.file-input');
+            const fileNameSpan = document.querySelector('.file-name');
+            const uploadForm = document.getElementById('uploadForm');
+            const resultBox = document.getElementById('result');
+            const predictionsList = document.getElementById('predictions-list');
+            const uploadedImage = document.getElementById('uploaded-image');
+            const wikipediaDetails = document.getElementById('wikipedia-details');
+            const cropDescription = document.getElementById('crop-description');
+
+            // Update file name on file selection
+            fileInput.addEventListener('change', () => {
+                const fileName = fileInput.files[0] ? fileInput.files[0].name : 'No file selected';
+                fileNameSpan.textContent = fileName;
+            });
+
+            // Handle form submission
+            uploadForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                // Disable submit button during processing
+                const submitButton = uploadForm.querySelector('button[type="submit"]');
+                submitButton.classList.add('is-loading');
+                submitButton.disabled = true;
+
+                const formData = new FormData(uploadForm);
+
+                try {
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        body: formData,
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+
+                        // Update results
+                        predictionsList.innerHTML = '';
+                        data.predictions.forEach((pred) => {
+                            const li = document.createElement('li');
+                            li.textContent = `${pred.label}: ${pred.confidence}`;
+                            predictionsList.appendChild(li);
+                        });
+
+                        uploadedImage.src = `/${data.uploaded_image}`;
+                        resultBox.style.display = 'block';
+
+                        // Display Wikipedia details
+                        const cropName = data.predictions[0].label; // Get the predicted crop name
+                        const wikipediaSummary = data.wikipedia_details; // Wikipedia details from the backend
+
+                        cropDescription.textContent = wikipediaSummary || "No additional details available.";
+
+                        // Show the Wikipedia details section
+                        wikipediaDetails.style.display = 'block';
+                        fetchHistoricalData(data.predictions[0].label)
+                        
+                    } else {
+                        alert('Error: Unable to process the image.');
+                    }
+                } catch (error) {
+                    console.error('Error during form submission:', error);
+                    alert('An error occurred. Please try again.');
+                } finally {
+                    // Re-enable the submit button
+                    submitButton.classList.remove('is-loading');
+                    submitButton.disabled = false;
+                }
+            });
+        });
+    </script>
+
+    <!-- Historical Data Table -->
+<!-- <div id="historical-data-section" style="display: none;">
+    <h2 class="title is-4 has-text-centered">Historical Data</h2>
+    <canvas id="historical-chart" width="400" height="200"></canvas>
+
+    <table class="table is-bordered is-striped is-narrow is-hoverable is-fullwidth">
+        <thead>
+            <tr>
+                <th>Year</th>
+                <th>Commodity</th>
+                <th>Utilization</th>
+                <th>Value</th>
+                <th>Statistic</th>
+                <th>Unit</th>
+            </tr>
+        </thead>
+        <tbody id="historical-data-body"></tbody>
+    </table>
+</div> -->
+<br>
+<div id="historical-data-section" style="display:none;" class="box">
+    <h2 class="title is-4 has-text-centered">Historical Data</h2>
+
+    <canvas id="historical-chart" width="400" height="200"></canvas>
+    <table class="table is-bordered is-striped is-narrow is-hoverable is-fullwidth">
+        <thead>
+            <tr>
+                <th>Year</th>
+                <th>Commodity</th>
+                <th>Utilization</th>
+                <th>Value</th>
+                <th>Statistic</th>
+                <th>Unit</th>
+            </tr>
+        </thead>
+        <tbody id="historical-data-body"></tbody>
+    </table>
+</div>
+
+
+
+
+<div class="modal" id="addCropModal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">Add New Crop</p>
+            <button class="delete" aria-label="close" id="closeAddModal"></button>
+        </header>
+        <section class="modal-card-body">
+            <!-- Add id to the form -->
+            <form id="addCropForm" method="POST" action="{{ url_for('add_crop') }}">
+                <div class="field">
+                    <label class="label">Crop Name</label>
+                    <div class="control">
+                        <input class="input" type="text" name="crop_name" required placeholder="Enter crop name">
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label">Planting Date</label>
+                    <div class="control">
+                        <input class="input" type="date" name="planting_date" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="control">
+                        <div class="field">
+                            <label class="label" for="crop_cycle">Crop Cycle</label>
+                            <div class="control">
+                            <div class="select is-fullwidth">
+                                    <select name="crop_cycle" id="crop_cycle" required>
+                                        <option value="" disabled selected>Select crop cycle</option>
+                                        <option value="cucumber">cucumber </option>
+                                        <option value="broccoli">broccoli </option>
+
+                                        <option value="Tomato">Tomato </option>
+                                        <option value="Squash">Squash </option>
+                                        <option value="Cabbage">Cabbage </option>
+                                        <option value="Carrot">Carrot </option>
+                                        <option value="Lettuce">Lettuce </option>
+                                        <!-- Add more options as needed -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- <input class="input" type="text" name="crop_cycle" placeholder="Enter crop cycle (e.g., 120 days)" required> -->
+                    </div>
+                </div>
+            </form>
+        </section>
+        <footer class="modal-card-foot">
+            <!-- Updated to submit the form by referencing its ID -->
+            <button class="button is-primary" onclick="document.getElementById('addCropForm').submit()">Add Crop</button>
+            <button class="button" id="closeAddModal">Cancel</button>
+        </footer>
+    </div>
+</div>
+
+
+<script>
+    var commoditName = ""
+    document.getElementById('openAddModal').onclick = () => {
+                                addCropModal.classList.add('is-active');
+                                document.getElementById("crop_cycle").value = commoditName
+                            };
+    document.getElementById('closeAddModal').onclick = () => addCropModal.classList.remove('is-active');
+    
+       async function fetchHistoricalData(commodityName) {
+        try {
+            commoditName = commodityName
+            const response = await fetch(`/historical_data?commodity=${commodityName}`);
+            const data = await response.json();
+    
+            if (data.data && data.data.length > 0) {
+                const tbody = document.getElementById("historical-data-body");
+                tbody.innerHTML = ""; // Clear previous results
+    
+                const years = [];
+                const values = [];
+    
+                // Populate table and prepare data for the chart
+                data.data.forEach(row => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${row.Year}</td>
+                        <td>${row.Commodity}</td>
+                        <td>${row.Utilization}</td>
+                        <td>${row.Value}</td>
+                        <td>${row.Statistic}</td>
+                        <td>${row.Unit}</td>
+                    `;
+                    tbody.appendChild(tr);
+    
+                    // Prepare data for the chart
+                    years.push(row.Year);
+                    values.push(parseFloat(row.Value) || 0); // Default to 0 if Value is invalid
+                });
+    
+                document.getElementById("historical-data-section").style.display = "block";
+    
+                // Render chart
+                renderChart(data.data, commodityName); // Pass the entire data array to renderChart
+            } else {
+                alert("No historical data found for the specified commodity.");
+            }
+        } catch (error) {
+            console.error("Error fetching historical data:", error);
+            alert("An error occurred while fetching the data. Please try again later.");
+        }
+    }
+    
+    function renderChart(data, commodityName) {
+        const ctx = document.getElementById("historical-chart").getContext("2d");
+    
+        // Group data by utilization type
+        const groupedData = {};
+        data.forEach(row => {
+            const utilization = row.Utilization;
+            if (!groupedData[utilization]) {
+                groupedData[utilization] = { years: [], values: [] };
+            }
+            groupedData[utilization].years.push(row.Year);
+            groupedData[utilization].values.push(parseFloat(row.Value) || 0); // Default to 0 if Value is invalid
+        });
+    
+        // Prepare datasets for the chart
+        const datasets = Object.keys(groupedData).map(utilization => {
+            return {
+                label: `${commodityName} (${utilization})`,
+                data: groupedData[utilization].values,
+                borderColor: getRandomColor(),
+                backgroundColor: getRandomColor(0.2),
+                borderWidth: 2,
+                fill: false, // You can set to `true` if you want filled lines
+            };
+        });
+    
+        // Destroy existing chart instance (if any)
+        if (window.historicalChart) {
+            window.historicalChart.destroy();
+        }
+    
+        // Create a new chart
+        window.historicalChart = new Chart(ctx, {
+            type: "line", // Line chart
+            data: {
+                labels: Object.values(groupedData)[0]?.years || [], // Use years from the first group
+                datasets: datasets,
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: "top",
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (tooltipItem) {
+                                return `${tooltipItem.dataset.label}: ${tooltipItem.raw}`;
+                            },
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Year",
+                        },
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: "Value",
+                        },
+                    },
+                },
+            },
+        });
+    }
+    
+    // Utility function to generate random colors
+    function getRandomColor(alpha = 1) {
+        const r = Math.floor(Math.random() * 255);
+        const g = Math.floor(Math.random() * 255);
+        const b = Math.floor(Math.random() * 255);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    
+    </script>
+    
+{% endblock %}

@@ -1,0 +1,63 @@
+body {
+    background-color: #f4f7fc;
+}
+
+.navbar {
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.footer {
+    background-color: #f8f8f8;
+    padding: 1.5rem;
+    border-top: 1px solid #eaeaea;
+}
+
+.button.is-light {
+    background-color: #f0f0f0;
+    color: #363636;
+}
+
+.container {
+    max-width: 960px;
+}
+
+.title {
+    font-family: 'Arial', sans-serif;
+}
+
+.subtitle {
+    font-family: 'Georgia', serif;
+}
+
+.navbar .buttons .button {
+    margin-left: 10px;
+}
+
+#calendar {
+    width: 100%;
+    height: 100vh; /* Full screen height */
+    max-width: 100%; /* Prevent horizontal overflow */
+}
+
+.fc {
+    max-width: 100% !important;
+    margin: 0 auto; /* Center the calendar horizontally */
+}
+
+.fc-header-toolbar {
+    padding: 10px 0; /* Adjust header toolbar padding if needed */
+}
+
+.fc-view {
+    width: 100%;
+    height: 100% !important;
+}
+
+.fc-dayGridMonth-view {
+    height: 100% !important; /* Ensures month view fills the screen */
+}
+
+.fc-agendaWeek-view,
+.fc-agendaDay-view {
+    height: calc(100vh - 80px) !important; /* Adjust for header size */
+}

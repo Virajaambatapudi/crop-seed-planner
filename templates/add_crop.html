@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Crop - Seed & Crop Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bulma.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Add New Crop</h1>
+        <form method="POST">
+            <div class="field">
+                <label class="label">Crop Name</label>
+                <div class="control">
+                    <input class="input" type="text" name="name" required>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Planting Date</label>
+                <div class="control">
+                    <input class="input" type="date" name="planting_date" required>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Crop Cycle</label>
+                <div class="control">
+                    <input class="input" type="text" name="cycle" required>
+                </div>
+            </div>
+            <div class="field">
+                <div class="control">
+                    <button class="button is-primary" type="submit">Add Crop</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

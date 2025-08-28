@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bulma.css') }}">
+</head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+
+<body>
+    <div class="container">
+        <h1 class="title">{{ task.task_type }} - Task Details</h1>
+        <div class="box">
+            <p>Crop: {{ task.crop.name }}</p>
+            <p>Task Date: {{ task.task_date }}</p>
+            <p>Status: {{ task.status }}</p>
+            <div class="buttons">
+                <a class="button is-success" href="{{ url_for('mark_task_done', task_id=task.id) }}">Mark as Done</a>
+                <a class="button is-warning" href="{{ url_for('snooze_task', task_id=task.id) }}">Snooze</a>
+                <a class="button is-danger" href="{{ url_for('delete_task', task_id=task.id) }}">Delete</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

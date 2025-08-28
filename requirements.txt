@@ -1,0 +1,10 @@
+flask
+Flask 
+Flask-SQLAlchemy 
+Flask-Bcrypt
+tensorflow 
+keras 
+opencv-python 
+numpy 
+matplotlib
+wikipedia

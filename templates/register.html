@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}User Registration{% endblock %}
+
+{% block content %}
+    <div class="container is-max-desktop">
+        <div class="box mt-6 p-5">
+            <h2 class="title is-3 has-text-centered">Create Your Account</h2>
+            <p class="subtitle is-6 has-text-centered">Please fill in the details to register</p>
+            <form method="POST" action="/register">
+                <div class="field">
+                    <label class="label" for="email">Email Address</label>
+                    <div class="control has-icons-left">
+                        <input class="input is-medium" type="email" id="email" name="email" placeholder="Enter your email" required>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="field mt-4">
+                    <label class="label" for="password">Password</label>
+                    <div class="control has-icons-left">
+                        <input class="input is-medium" type="password" id="password" name="password" placeholder="Create a password" required>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="field mt-5">
+                    <button class="button is-primary is-fullwidth is-medium" type="submit">Register</button>
+                </div>
+                <p class="has-text-centered mt-3">
+                    Already have an account? <a href="/login">Log in here</a>.
+                </p>
+            </form>
+        </div>
+    </div>
+{% endblock %}

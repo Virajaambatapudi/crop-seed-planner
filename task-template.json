@@ -1,0 +1,244 @@
+[
+    {
+        "cycle": "Tomato",
+        "tasks": [
+            {
+                "task_type": "Watering",
+                "cycle_days": 3
+            },
+            {
+                "task_type": "Fertilizers",
+                "cycle_days": 7
+            },
+            {
+                "task_type": "Weed Taking",
+                "cycle_days": 14
+            },
+            {
+                "task_type": "Pest Control",
+                "cycle_days": 30
+            },
+            {
+                "task_type": "Harvesting",
+                "cycle_days": 120
+            },
+            {
+                "task_type": "Pruning",
+                "cycle_days": 60
+            },
+            {
+                "task_type": "Mulching",
+                "cycle_days": 45
+            }
+        ],
+        "total_cycle_days": 279
+    },
+    {
+        "cycle": "Squash",
+        "tasks": [
+            {
+                "task_type": "Watering",
+                "cycle_days": 2
+            },
+            {
+                "task_type": "Fertilizers",
+                "cycle_days": 5
+            },
+            {
+                "task_type": "Weed Taking",
+                "cycle_days": 10
+            },
+            {
+                "task_type": "Pest Control",
+                "cycle_days": 25
+            },
+            {
+                "task_type": "Harvesting",
+                "cycle_days": 80
+            },
+            {
+                "task_type": "Pruning",
+                "cycle_days": 40
+            },
+            {
+                "task_type": "Mulching",
+                "cycle_days": 30
+            }
+        ],
+        "total_cycle_days": 192
+    },
+    {
+        "cycle": "Cabbage",
+        "tasks": [
+            {
+                "task_type": "Watering",
+                "cycle_days": 4
+            },
+            {
+                "task_type": "Fertilizers",
+                "cycle_days": 10
+            },
+            {
+                "task_type": "Weed Taking",
+                "cycle_days": 12
+            },
+            {
+                "task_type": "Pest Control",
+                "cycle_days": 28
+            },
+            {
+                "task_type": "Harvesting",
+                "cycle_days": 90
+            },
+            {
+                "task_type": "Pruning",
+                "cycle_days": 50
+            },
+            {
+                "task_type": "Mulching",
+                "cycle_days": 35
+            },
+            {
+                "task_type": "Mulching testin",
+                "cycle_days": 35
+            }
+        ],
+        "total_cycle_days": 229
+    },
+    {
+        "cycle": "Carrot",
+        "tasks": [
+            {
+                "task_type": "Watering",
+                "cycle_days": 5
+            },
+            {
+                "task_type": "Fertilizers",
+                "cycle_days": 8
+            },
+            {
+                "task_type": "Weed Taking",
+                "cycle_days": 15
+            },
+            {
+                "task_type": "Pest Control",
+                "cycle_days": 20
+            },
+            {
+                "task_type": "Harvesting",
+                "cycle_days": 75
+            },
+            {
+                "task_type": "Pruning",
+                "cycle_days": 60
+            },
+            {
+                "task_type": "Mulching",
+                "cycle_days": 40
+            }
+        ],
+        "total_cycle_days": 223
+    },
+    {
+        "cycle": "Lettuce",
+        "tasks": [
+            {
+                "task_type": "Watering",
+                "cycle_days": 3
+            },
+            {
+                "task_type": "Fertilizers",
+                "cycle_days": 6
+            },
+            {
+                "task_type": "Weed Taking",
+                "cycle_days": 10
+            },
+            {
+                "task_type": "Pest Control",
+                "cycle_days": 15
+            },
+            {
+                "task_type": "Harvesting",
+                "cycle_days": 60
+            },
+            {
+                "task_type": "Pruning",
+                "cycle_days": 30
+            },
+            {
+                "task_type": "Mulching",
+                "cycle_days": 25
+            }
+        ],
+        "total_cycle_days": 149
+    },
+    {
+        "cycle": "Broccoli",
+        "tasks": [
+            {
+                "task_type": "Watering",
+                "cycle_days": 3
+            },
+            {
+                "task_type": "Fertilizers",
+                "cycle_days": 9
+            },
+            {
+                "task_type": "Weed Taking",
+                "cycle_days": 12
+            },
+            {
+                "task_type": "Pest Control",
+                "cycle_days": 20
+            },
+            {
+                "task_type": "Harvesting",
+                "cycle_days": 100
+            },
+            {
+                "task_type": "Pruning",
+                "cycle_days": 50
+            },
+            {
+                "task_type": "Mulching",
+                "cycle_days": 40
+            }
+        ],
+        "total_cycle_days": 234
+    },
+    {
+        "cycle": "Cucumber",
+        "tasks": [
+            {
+                "task_type": "Watering",
+                "cycle_days": 2
+            },
+            {
+                "task_type": "Fertilizers",
+                "cycle_days": 6
+            },
+            {
+                "task_type": "Weed Taking",
+                "cycle_days": 8
+            },
+            {
+                "task_type": "Pest Control",
+                "cycle_days": 18
+            },
+            {
+                "task_type": "Harvesting",
+                "cycle_days": 65
+            },
+            {
+                "task_type": "Pruning",
+                "cycle_days": 30
+            },
+            {
+                "task_type": "Mulching",
+                "cycle_days": 25
+            }
+        ],
+        "total_cycle_days": 154
+    }
+]

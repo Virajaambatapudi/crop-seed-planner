@@ -1,0 +1,536 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container" >
+    <div class="columns is-vcentered">
+        <!-- Title aligned to the left -->
+        <div class="column is-flex is-align-items-center">
+            <h1 class="title is-4"><i class="fa fa-dashboard"></i> Dashboard</h1    >
+        </div>
+        
+        <!-- Buttons aligned to the right -->
+        <div class="column is-narrow has-text-right">
+            
+            <button id="toggleViewBtn" class="button is-white is-rounded is-small">
+                <span class="icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </span>
+                <span>Table View</span>
+            </button>
+            <button class="button is-primary is-rounded is-small" id="openAddModal">
+                <span class="icon">
+                    <i class="fas fa-plus"></i>
+                </span>
+                <span>Add New Crop</span>
+            </button>
+        </div>
+    </div>    
+
+    <!-- Toggle Views -->
+    <!-- <div class="has-text-centered mb-4">
+        <button id="toggleViewBtn" class="button is-primary is-rounded">
+            <span class="icon">
+                <i class="fas fa-calendar-alt"></i>
+            </span>
+            <span>Calendar View</span>
+        </button>
+    </div> -->
+
+    <!-- Calendar View -->
+    <div id="calendarView" >
+        <div id="calendar"></div>
+    </div>
+
+    <!-- Table View -->
+    <div id="tableView" style="display:none;">
+        <!-- Crop Table -->
+        <div class="table-container">
+            <table class="table is-bordered  is-hoverable is-fullwidth">
+                <thead>
+                    <tr>
+                        <th>Crop Name</th>
+                        <th>Planting Date</th>
+                        <th>Crop Cycle</th>
+                        <th class="has-text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for crop in crops %}
+                    <tr onclick="toggleTaskTable({{ crop.id }})">
+                        <td>{{ crop.name }}</td>
+                        <td>{{ crop.planting_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ crop.cycle }} </td>
+                        <td class="has-text-right">
+                            <button class="button is-info is-small" onclick="openEditModal({{ crop.id }}, '{{ crop.name }}', '{{ crop.planting_date.strftime('%Y-%m-%d') }}', '{{ crop.cycle }}')" aria-label="Edit Crop">
+                                <span class="icon"><i class="fas fa-edit"></i></span>
+                            </button>
+                            <button class="button is-danger is-small" onclick="deleteCrop({{ crop.id }})" aria-label="Delete Crop">
+                                <span class="icon"><i class="fas fa-trash"></i></span>
+                            </button>
+                            <!-- <button class="button is-warning is-small"  aria-label="Toggle Task Table">
+                                <span class="icon"><i class="fas fa-angle-down"></i></span>
+                            </button> -->
+                        </td>
+                    </tr>
+                    <tr id="tasks-{{ crop.id }}" class="task-row" style="display:none;">
+                        <td colspan="5">
+                            <br>
+
+                            <table class="table is-narrow is-fullwidth">
+                                <thead>
+                                    <tr>
+                                        <th>Task Type</th>
+                                        <th>Due Date</th>
+                                        <th>Comments</th>
+                                        <th>Status</th>
+                                        <th class="has-text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for task in crop.tasks %}
+                                    <tr id="task-row-{{ task.id }}">
+                                        <td>{{ task.task_type }}</td>
+                                        <td>{{ task.due_date.strftime('%b %d, %Y') }}</td>
+                                        <td>{{ task.comments }}</td>
+                                        <td id="task-status-{{ task.id }}">{{ task.status }}</td>
+                                        <td class="has-text-right">
+                                            <form onsubmit="event.preventDefault(); deleteTask({{ task.id }});" style="display:inline;">
+                                                <button type="submit" class="button is-small is-danger" aria-label="Delete Task"><i class="fas fa-trash"></i></button>
+                                            </form>
+                                            <form onsubmit="event.preventDefault(); snoozeTask({{ task.id }});" style="display:inline;">
+                                                <button type="submit" class="button is-small is-warning" aria-label="Snooze Task"><i class="fas fa-clock"></i></button>
+                                            </form>
+                                            <form onsubmit="event.preventDefault(); markTaskDone({{ task.id }});" style="display:inline;">
+                                                <button type="submit" class="button is-small is-success" aria-label="Mark Task as Done"><i class="fas fa-check"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <div class="has-text-centered">
+                                <button class="button is-info is-small" onclick="openTaskModal({{ crop.id }})" aria-label="Add Task">Add Task</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+        
+</div>
+
+
+<!-- Modal for Adding New Crop -->
+<div class="modal" id="addCropModal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">Add New Crop</p>
+            <button class="delete" aria-label="close" id="closeAddModal"></button>
+        </header>
+        <section class="modal-card-body">
+            <!-- Add id to the form -->
+            <form id="addCropForm" method="POST" action="{{ url_for('add_crop') }}">
+                <div class="field">
+                    <label class="label">Crop Name</label>
+                    <div class="control">
+                        <input class="input" type="text" name="crop_name" required placeholder="Enter crop name">
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label">Planting Date</label>
+                    <div class="control">
+                        <input class="input" type="date" name="planting_date" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="control">
+                        <div class="field">
+                            <label class="label" for="crop-cycle">Crop Cycle</label>
+                            <div class="control">
+                            <div class="select is-fullwidth">
+                                    <select name="crop_cycle" id="crop-cycle" required>
+                                        <option value="" disabled selected>Select crop cycle</option>
+                                        <option value="cucumber">cucumber </option>
+                                        <option value="broccoli">broccoli </option>
+
+                                        <option value="Tomato">Tomato </option>
+                                        <option value="Squash">Squash </option>
+                                        <option value="Cabbage">Cabbage </option>
+                                        <option value="Carrot">Carrot </option>
+                                        <option value="Lettuce">Lettuce </option>
+                                        <option value="cotton">cotton </option>
+                                        <!-- Add more options as needed -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- <input class="input" type="text" name="crop_cycle" placeholder="Enter crop cycle (e.g., 120 days)" required> -->
+                    </div>
+                </div>
+            </form>
+        </section>
+        <footer class="modal-card-foot">
+            <!-- Updated to submit the form by referencing its ID -->
+            <button class="button is-primary" onclick="document.getElementById('addCropForm').submit()">Add Crop</button>
+            <button class="button" id="closeAddModal">Cancel</button>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal for Editing Crop -->
+<div class="modal" id="editCropModal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">Edit Crop</p>
+            <button class="delete" aria-label="close" id="closeEditModal"></button>
+        </header>
+        <section class="modal-card-body">
+            <form id="editCropForm" method="POST">
+                <div class="field">
+                    <label class="label">Crop Name</label>
+                    <div class="control">
+                        <input class="input" type="text" name="crop_name" id="editCropName" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Planting Date</label>
+                    <div class="control">
+                        <input class="input" type="date" name="planting_date" id="editPlantingDate" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <!-- <label class="label">Crop Cycle</label>
+                    <div class="control">
+                        <input class="input" type="text" name="crop_cycle" id="editCropCycle" required>
+                    </div> -->
+
+                    <div class="field">
+                        <label class="label" for="crop-cycle">Crop Cycle</label>
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select name="crop_cycle" id="editCropCycle" required>
+                                    <option value="" disabled selected>Select crop cycle</option>
+                                    <option value="Tomato">Tomato </option>
+                                    <option value="Squash">Squash </option>
+                                    <option value="Cabbage">Cabbage </option>
+                                    <option value="Carrot">Carrot </option>
+                                    <option value="Lettuce">Lettuce </option>
+                                    <!-- Add more options as needed -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </form>
+        </section>
+        <footer class="modal-card-foot">
+            <button class="button is-primary" onclick="document.getElementById('editCropForm').submit()">Save Changes</button>
+            <button class="button" id="closeEditModal">Cancel</button>
+        </footer>
+    </div>
+</div>
+<div id="taskModal" class="modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">Add Task</p>
+            <button class="delete" aria-label="close" onclick="closeTaskModal()"></button>
+        </header>
+        <section class="modal-card-body">
+            <!-- Add id to the form -->
+            <form id="addTaskForm" action="{{ url_for('add_task', crop_id=0) }}" method="POST">
+                <div class="field">
+                    <label class="label">Task Type</label>
+                    <div class="control">
+                        <input type="text" class="input" name="task_type" placeholder="Enter task type" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label">Due Date</label>
+                    <div class="control">
+                        <input type="date" class="input" name="due_date" required>
+                    </div>
+                </div>
+            </form>
+        </section>
+        <footer class="modal-card-foot">
+            <button class="button is-primary" onclick="document.getElementById('addTaskForm').submit()">Add Task</button>
+            <button class="button" onclick="closeTaskModal()">Cancel</button>
+        </footer>
+    </div>
+</div>
+
+<!-- Editable Bulma Modal Structure -->
+<div id="eventModal" class="modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">Edit Task</p>
+            <button class="delete" aria-label="close" onclick="closeModal()"></button>
+        </header>
+        <section class="modal-card-body">
+            <div class="field">
+                <label class="label">Crop</label>
+                <p id="modalCropName"></p> <!-- Crop name is not editable -->
+            </div>
+            <div class="field">
+                <label class="label">Cycle</label>
+                <p id="modalCropCycle"></p> <!-- Crop cycle is also not editable -->
+            </div>
+            <div class="field">
+                <label class="label">Task Type</label>
+                <div class="control">
+                    <input class="input" type="text" id="modalTaskTypeInput">
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Due Date</label>
+                <div class="control">
+                    <input class="input" type="date" id="modalDueDateInput">
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Details</label>
+                <div class="control">
+                    <textarea class="textarea" id="modalDescriptionInput"></textarea>
+                </div>
+            </div>
+        </section>
+        <footer class="modal-card-foot">
+            <button class="button is-primary" onclick="saveTaskChanges()">Save Changes</button>
+            <button class="button" onclick="closeModal()">Cancel</button>
+        </footer>
+    </div>
+</div>
+
+<!-- JavaScript for AJAX and Modal Handling -->
+<script>
+    
+    async function deleteCrop(cropId) {
+        const response = await fetch(`/delete_crop/${cropId}`, { method: 'POST' });
+        if (response.ok) location.reload();
+    }
+
+    function toggleTaskTable(cropId) {
+        const taskRow = document.getElementById('tasks-' + cropId);
+        taskRow.style.display = taskRow.style.display === 'none' || !taskRow.style.display ? 'table-row' : 'none';
+    }
+
+    async function markTaskDone(taskId) {
+    const response = await fetch(`/mark_task_done/${taskId}`, { method: 'POST' });
+    if (response.ok) {
+        // Update the status in the UI to 'Done' without reloading the page
+        document.getElementById(`task-status-${taskId}`).innerText = "Done";
+    } else {
+        alert("Failed to update task status.");
+    }
+}
+
+async function snoozeTask(taskId) {
+    const response = await fetch(`/snooze_task/${taskId}`, { method: 'POST' });
+    if (response.ok) {
+        // Update the status in the UI to 'Snoozed' or add any other UI feedback
+        document.getElementById(`task-status-${taskId}`).innerText = "Snoozed";
+    } else {
+        alert("Failed to snooze task.");
+    }
+}
+
+async function deleteTask(taskId) {
+    const response = await fetch(`/delete_task/${taskId}`, { method: 'POST' });
+    if (response.ok) {
+        // Remove the task row from the UI if deletion was successful
+        const taskRow = document.getElementById(`task-row-${taskId}`);
+        if (taskRow) {
+            taskRow.remove();
+        } else {
+            console.error(`Task row with ID task-row-${taskId} not found.`);
+        }
+    } else {
+        alert("Failed to delete task.");
+    }
+}
+
+    async function deleteTask(taskId) {
+        const response = await fetch(`/delete_task/${taskId}`, { method: 'POST' });
+        if (response.ok) document.getElementById(`task-row-${taskId}`).remove();
+    }
+    
+
+    // Modal open/close functions (Edit, Add Task, etc.)
+    document.getElementById('openAddModal').onclick = () => addCropModal.classList.add('is-active');
+    document.getElementById('closeAddModal').onclick = () => addCropModal.classList.remove('is-active');
+    document.getElementById('closeEditModal').onclick = () => editCropModal.classList.remove('is-active');
+
+    function openEditModal(cropId, name, plantingDate, cycle) {
+        editCropName.value = name;
+        editPlantingDate.value = plantingDate;
+        editCropCycle.value = cycle;
+        editCropForm.action = `/edit_crop/${cropId}`;
+        editCropModal.classList.add('is-active');
+    }
+
+    function openTaskModal(cropId) {
+    // Reference the form element by ID to update its action attribute
+    const taskForm = document.getElementById("addTaskForm");
+    taskForm.action = `/add_task/${cropId}`;
+    document.getElementById("taskModal").classList.add("is-active");
+}
+
+function closeTaskModal() {
+    document.getElementById("taskModal").classList.remove("is-active");
+}
+
+
+    window.onclick = (event) => {
+        if (event.target === addCropModal) addCropModal.classList.remove('is-active');
+        if (event.target === editCropModal) editCropModal.classList.remove('is-active');
+    };
+    
+</script>
+<script>
+    // Toggle between Table View and Calendar View
+    document.getElementById('toggleViewBtn').addEventListener('click', function() {
+        var calendarView = document.getElementById('calendarView');
+        var tableView = document.getElementById('tableView');
+        if (calendarView.style.display === 'none') {
+            calendarView.style.display = 'block';
+            tableView.style.display = 'none';
+            this.innerHTML = '<span class="icon"><i class="fas fa-table"></i></span><span>Table View</span>';
+        } else {
+            calendarView.style.display = 'none';
+            tableView.style.display = 'block';
+            this.innerHTML = '<span class="icon"><i class="fas fa-calendar-alt"></i></span><span>Calendar View</span>';
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        events: [
+            {% for crop in crops %}
+                {% for task in crop.tasks %}
+                    {
+                        id: '{{ task.id }}',
+                        title: '{{ task.comments }}',
+                        taskType: '{{ task.task_type }}',
+                        start: '{{ task.due_date.strftime("%Y-%m-%d") }}',
+                        description: '{{ task.task_type }} - Due Date: {{ task.due_date.strftime("%b %d, %Y") }}',
+                        cropName: '{{ crop.name }}',
+                        cropCycle: '{{ crop.cycle }} days'
+                    },
+                {% endfor %}
+            {% endfor %}
+        ],
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,dayGridWeek,dayGridDay'
+        },
+        eventClick: function(info) {
+            info.jsEvent.preventDefault();
+
+            // Populate modal fields with event details
+            document.getElementById('modalCropName').innerText = info.event.extendedProps.cropName;
+            document.getElementById('modalCropCycle').innerText = info.event.extendedProps.cropCycle;
+            document.getElementById('modalTaskTypeInput').value = info.event.extendedProps.taskType;
+            document.getElementById('modalDueDateInput').value = info.event.start.toISOString().split('T')[0];
+            document.getElementById('modalDescriptionInput').value = info.event.extendedProps.description;
+
+            // Store the event ID for saving
+            document.getElementById('eventModal').dataset.eventId = info.event.id;
+
+            // Show the modal
+            document.getElementById('eventModal').classList.add('is-active');
+        }
+    });
+
+    calendar.render();
+});
+
+// Function to close the modal
+function closeModal() {
+    document.getElementById('eventModal').classList.remove('is-active');
+}
+// Save Task Changes Example:
+// Save Task Changes Example:
+// Function to close the modal
+
+function saveTaskChanges() {
+    const eventId = document.getElementById('eventModal').dataset.eventId;
+    const updatedTaskType = document.getElementById('modalTaskTypeInput').value;
+    const updatedDueDate = document.getElementById('modalDueDateInput').value;
+    const updatedDescription = document.getElementById('modalDescriptionInput').value;
+
+    // Send the updated task data to the server
+    fetch(`/update_task/${eventId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            task_type: updatedTaskType,
+            due_date: updatedDueDate,
+            description: updatedDescription
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Get the event by ID from FullCalendar v5
+            // const event = calendar.getEventById(eventId); // Using getEventById in FullCalendar v5
+            location.reload()
+
+           
+        } else {
+            alert('Error updating task');
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function closeModal() {
+    // Logic to close the modal
+    document.getElementById('eventModal').style.display = 'none';
+}
+
+
+function closeModal() {
+    document.getElementById('eventModal').classList.remove('is-active');
+}
+
+
+
+    
+    // Task Handling Functions (Delete, Mark Done, Snooze, etc.)
+    async function deleteCrop(cropId) {
+        const response = await fetch(`/delete_crop/${cropId}`, { method: 'POST' });
+        if (response.ok) location.reload();
+    }
+
+    async function deleteTask(taskId) {
+        const response = await fetch(`/delete_task/${taskId}`, { method: 'POST' });
+        if (response.ok) document.getElementById(`task-row-${taskId}`).remove();
+    }
+
+    async function snoozeTask(taskId) {
+        const response = await fetch(`/snooze_task/${taskId}`, { method: 'POST' });
+        if (response.ok) document.getElementById(`task-status-${taskId}`).innerText = "Snoozed";
+    }
+
+    async function markTaskDone(taskId) {
+        const response = await fetch(`/mark_task_done/${taskId}`, { method: 'POST' });
+        if (response.ok) document.getElementById(`task-status-${taskId}`).innerText = "Done";
+    }
+</script>
+{% endblock %}
